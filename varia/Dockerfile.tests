@@ -17,13 +17,12 @@ USER build
 
 RUN rustup component add rustfmt clippy
 
-# Build Cargo dependencies for cache
+# Cache built dependencies (using dummy main project)
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src/ && \
-	echo "pub fn main() {println!(\"dummy function\")}" > src/main.rs && \
-	cargo build --bins --tests --color=always && \
-	rm -rdv target/*/deps/ego-* \
-	        target/*/.fingerprint/ego-*
+    echo 'pub fn main() {println!("dummy function")}' > src/main.rs && \
+    cargo build --bins --tests --color=always && \
+    cargo clean --package=ego
 
 # Do the actual build
 COPY . .
